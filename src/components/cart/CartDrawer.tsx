@@ -89,12 +89,21 @@ export default function CartDrawer() {
                   {cart.length}
                 </span>
               </div>
-              <button
-                onClick={() => setCartOpen(false)}
-                className="text-on-surface-variant hover:text-primary transition-colors p-1.5 rounded-full hover:bg-black/5"
-              >
-                <X className="w-5 h-5" />
-              </button>
+              <div className="flex items-center gap-3">
+                <Link
+                  href="/cart"
+                  onClick={() => setCartOpen(false)}
+                  className="text-xs font-semibold text-primary hover:text-primary-container transition-colors px-2 py-1.5 rounded-lg hover:bg-primary/5"
+                >
+                  View Full Page
+                </Link>
+                <button
+                  onClick={() => setCartOpen(false)}
+                  className="text-on-surface-variant hover:text-primary transition-colors p-1.5 rounded-full hover:bg-black/5"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
             </div>
 
             {/* List of Properties */}
@@ -239,9 +248,18 @@ export default function CartDrawer() {
                   </motion.span>
                 </div>
                 
+                <Link
+                  href="/cart"
+                  onClick={() => setCartOpen(false)}
+                  className="w-full bg-transparent text-primary border border-primary/20 dark:border-white/20 py-4 rounded-full font-label-md hover:bg-primary/5 dark:hover:bg-white/5 transition-all flex items-center justify-center gap-2 font-semibold text-sm shadow-sm"
+                >
+                  <ShoppingBag className="w-4 h-4" />
+                  View & Edit Cart
+                </Link>
+
                 <button
                   onClick={() => {
-                    alert('This is a frontend-only portfolio demonstration. Your booking deposit is success fully reserved!');
+                    alert('This is a portfolio demonstration. Use the Full Cart page for detailed checkout verification!');
                     clearCart();
                     setCartOpen(false);
                   }}

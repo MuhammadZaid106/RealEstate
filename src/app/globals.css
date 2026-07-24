@@ -1,5 +1,32 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+.dark {
+  --color-background: #060e0a;
+  --color-on-background: #eceeeb;
+
+  --color-surface: #060e0a;
+  --color-on-surface: #eceeeb;
+  --color-on-surface-variant: #bfc9c3;
+  --color-surface-variant: #404944;
+  --color-surface-dim: #060e0a;
+  --color-surface-bright: #1b231e;
+  --color-surface-container-lowest: #020504;
+  --color-surface-container-low: #0c1511;
+  --color-surface-container: #111a15;
+  --color-surface-container-high: #16201b;
+  --color-surface-container-highest: #212b25;
+
+  --color-primary: #80bea6;
+  --color-primary-container: #00523e;
+  --color-on-primary: #003829;
+  --color-on-primary-container: #9cfad7;
+
+  --color-outline: #89938e;
+  --color-outline-variant: #404944;
+}
+
 @theme {
   --font-sans: var(--font-plus-jakarta), var(--font-geist-sans), system-ui, sans-serif;
 
@@ -117,6 +144,7 @@ html.lenis, html.lenis body {
 body {
   background-color: var(--color-background);
   color: var(--color-on-background);
+  transition: background-color 0.3s ease, color 0.3s ease;
   overflow-x: hidden;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;

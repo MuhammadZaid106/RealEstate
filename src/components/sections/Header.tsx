@@ -2,16 +2,22 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ShoppingBag, Search, Menu, X } from 'lucide-react';
+import { ShoppingBag, Search, Menu, X, Sun, Moon } from 'lucide-react';
 import { useCartStore } from '@/lib/store/useCartStore';
+import { useTheme } from '@/components/providers/ThemeProvider';
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const { cart, setCartOpen, setSearchOpen } = useCartStore();
+  const { theme, toggleTheme } = useTheme();
+  const pathname = usePathname();
 
   const cartCount = cart.length;
+  const isHome = pathname === '/';
+  const shouldBeSolid = scrolled || !isHome;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -30,14 +36,21 @@ export default function Header() {
     <>
       <header
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-          scrolled
-            ? 'nav-blur border-b border-white/30 shadow-sm'
+          shouldBeSolid
+            ? 'nav-blur border-b border-black/5 dark:border-white/5 shadow-sm'
             : 'bg-transparent'
         }`}
       >
         <nav className="flex justify-between items-center px-5 md:px-16 h-20 max-w-[1280px] mx-auto">
           {/* Logo */}
-          <Link href="/" className="font-extrabold text-2xl tracking-tight text-white">
+          <Link 
+            href="/" 
+            className={`font-extrabold text-2xl tracking-tight transition-colors duration-500 ${
+              shouldBeSolid
+                ? 'text-primary dark:text-white'
+                : 'text-white'
+            }`}
+          >
             Landly
           </Link>
 
@@ -47,7 +60,11 @@ export default function Header() {
               <Link
                 key={link.label}
                 href={link.href}
-                className="text-sm font-medium text-white/80 hover:text-primary transition-colors relative group"
+                className={`text-sm font-medium transition-colors relative group ${
+                  shouldBeSolid
+                    ? 'text-on-surface-variant hover:text-primary dark:text-zinc-300 dark:hover:text-white'
+                    : 'text-white/80 hover:text-white'
+                }`}
               >
                 {link.label}
                 <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary rounded-full group-hover:w-full transition-all duration-300" />
@@ -57,12 +74,47 @@ export default function Header() {
 
           {/* Right Actions */}
           <div className="flex items-center gap-3">
+            {/* Theme Toggle Button */}
+            <button
+              onClick={toggleTheme}
+              className={`p-2.5 rounded-xl transition-all relative flex items-center justify-center w-10 h-10 ${
+                shouldBeSolid
+                  ? 'text-on-surface-variant hover:text-primary hover:bg-black/5 dark:text-zinc-300 dark:hover:text-white dark:hover:bg-white/5'
+                  : 'text-white/80 hover:text-white hover:bg-white/10'
+              }`}
+              aria-label="Toggle Theme"
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                {theme === 'dark' ? (
+                  <motion.div
+                    key="sun"
+                    initial={{ rotate: -90, opacity: 0, scale: 0.5 }}
+                    animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                    exit={{ rotate: 90, opacity: 0, scale: 0.5 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <Sun className="w-5 h-5 text-amber-500" />
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="moon"
+                    initial={{ rotate: 90, opacity: 0, scale: 0.5 }}
+                    animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                    exit={{ rotate: -90, opacity: 0, scale: 0.5 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <Moon className="w-5 h-5 text-indigo-900" />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </button>
+
             {/* Search Button */}
             <button
               onClick={() => setSearchOpen(true)}
               className={`flex items-center gap-2 text-sm font-medium px-3 py-2 rounded-xl transition-all ${
-                scrolled
-                  ? 'text-on-surface-variant hover:text-primary hover:bg-black/5'
+                shouldBeSolid
+                  ? 'text-on-surface-variant hover:text-primary hover:bg-black/5 dark:text-zinc-300 dark:hover:text-white dark:hover:bg-white/5'
                   : 'text-white/80 hover:text-white hover:bg-white/10'
               }`}
             >
@@ -77,8 +129,8 @@ export default function Header() {
               id="cart-icon"
               onClick={() => setCartOpen(true)}
               className={`relative p-2.5 rounded-xl transition-all ${
-                scrolled
-                  ? 'text-on-surface-variant hover:text-primary hover:bg-black/5'
+                shouldBeSolid
+                  ? 'text-on-surface-variant hover:text-primary hover:bg-black/5 dark:text-zinc-300 dark:hover:text-white dark:hover:bg-white/5'
                   : 'text-white/80 hover:text-white hover:bg-white/10'
               }`}
             >
@@ -102,7 +154,7 @@ export default function Header() {
             <Link
               href="/#contact"
               className={`hidden lg:block text-sm font-semibold px-5 py-2.5 rounded-full transition-all duration-300 ${
-                scrolled
+                shouldBeSolid
                   ? 'bg-primary text-on-primary hover:bg-primary-container shadow-lg shadow-primary/20'
                   : 'bg-white/15 text-white border border-white/30 hover:bg-white/25'
               }`}
@@ -114,7 +166,7 @@ export default function Header() {
             <button
               onClick={() => setMobileOpen(!mobileOpen)}
               className={`md:hidden p-2 rounded-xl transition-all ${
-                scrolled ? 'text-on-surface-variant' : 'text-white'
+                shouldBeSolid ? 'text-on-surface-variant dark:text-zinc-300' : 'text-white'
               }`}
             >
               {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -131,7 +183,7 @@ export default function Header() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.25 }}
-            className="fixed top-20 left-0 right-0 z-40 bg-white/90 backdrop-blur-xl border-b border-white/30 shadow-xl md:hidden"
+            className="fixed top-20 left-0 right-0 z-40 bg-white/90 dark:bg-zinc-950/95 backdrop-blur-xl border-b border-black/5 dark:border-white/10 shadow-xl md:hidden"
           >
             <div className="flex flex-col p-6 gap-5">
               {navLinks.map((link) => (
@@ -139,7 +191,7 @@ export default function Header() {
                   key={link.label}
                   href={link.href}
                   onClick={() => setMobileOpen(false)}
-                  className="text-base font-semibold text-on-surface hover:text-primary transition-colors py-2 border-b border-black/5 last:border-0"
+                  className="text-base font-semibold text-on-surface dark:text-zinc-200 hover:text-primary dark:hover:text-white transition-colors py-2 border-b border-black/5 dark:border-white/5 last:border-0"
                 >
                   {link.label}
                 </Link>
